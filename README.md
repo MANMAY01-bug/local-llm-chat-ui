@@ -1,8 +1,8 @@
 <div align="center">
 
-# ? windows-local-llm-kit
+# ü™ü windows-local-llm-kit
 
-**A portable Windows `.exe` that turns any `.gguf` model into a browser chat °™ no install, no cloud, no API keys.**
+**A portable Windows `.exe` that turns any `.gguf` model into a browser chat ‚Äî no install, no cloud, no API keys.**
 
 [![Platform](https://img.shields.io/badge/Windows%2010%2F11-x64-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![Portable](https://img.shields.io/badge/Portable-no%20installer-blueviolet?style=for-the-badge)](#-quick-start)
@@ -10,7 +10,7 @@
 [![GGUF](https://img.shields.io/badge/Models-GGUF-orange?style=for-the-badge)](#-picking-a-model)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE.txt)
 
-[Quick Start](#-quick-start) °§ [The files](#-the-files) °§ [How it works](#-how-it-works) °§ [Models](#-picking-a-model) °§ [Troubleshooting](#-troubleshooting)
+[Quick Start](#-quick-start) ¬∑ [The files](#-the-files) ¬∑ [How it works](#-how-it-works) ¬∑ [Models](#-picking-a-model) ¬∑ [Troubleshooting](#-troubleshooting)
 
 </div>
 
@@ -18,7 +18,7 @@
 
 ## What this is
 
-A **single portable Windows executable** for running GGUF language models locally. You launch it, pick a `.gguf` file you already downloaded, and it opens a familiar chat interface in your usual browser °™ complete with text input, settings, chat history, and code highlighting.
+A **single portable Windows executable** for running GGUF language models locally. You launch it, pick a `.gguf` file you already downloaded, and it opens a familiar chat interface in your usual browser ‚Äî complete with text input, settings, chat history, and code highlighting.
 
 There is **no installer and no default model**. The program ships without any bundled weights; you always bring your own `.gguf`.
 
@@ -27,7 +27,7 @@ There is **no installer and no default model**. The program ships without any bu
 
 ---
 
-## ? Quick Start
+## üöÄ Quick Start
 
 1. Drop these three files into any folder:
    - `llm-win1.0.exe`
@@ -41,33 +41,33 @@ There is **no installer and no default model**. The program ships without any bu
 There is no installation step. No command line, no config files to write by hand, no accounts. If all three files are in the same folder, double-clicking the `.exe` is the whole setup.
 
 > [!IMPORTANT]
-> All three files must stay **in the same folder**. The `.exe` will not start without `libcurl.dll` next to it, and it needs `gup.xml` to load your settings °™ this is the #1 issue people hit on Windows.
+> All three files must stay **in the same folder**. The `.exe` will not start without `libcurl.dll` next to it, and it needs `gup.xml` to load your settings ‚Äî this is the #1 issue people hit on Windows.
 
 ---
 
-## ? The files
+## üì¶ The files
 
 | File | Required | What it does |
 |---|---:|---|
-| `llm-win1.0.exe` | ? | Main program °™ loads the model, starts a local HTTP server, serves the chat UI, and opens the browser |
-| `gup.xml` | ? | Configuration file °™ stores generation settings, server port, and UI preferences |
-| `libcurl.dll` | ? | HTTP transport. Must sit next to the `.exe`; the program will not start without it |
+| `llm-win1.0.exe` | ‚úÖ | Main program ‚Äî loads the model, starts a local HTTP server, serves the chat UI, and opens the browser |
+| `gup.xml` | ‚úÖ | Configuration file ‚Äî stores generation settings, server port, and UI preferences |
+| `libcurl.dll` | ‚úÖ | HTTP transport. Must sit next to the `.exe`; the program will not start without it |
 
 ---
 
-## ? How it works
+## üîß How it works
 
 The program runs as **two cooperating pieces on your own machine**:
 
 ```text
-©∞©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©¥         ©∞©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©¥
-©¶  llm-win1.0.exe         ©¶  HTTP   ©¶  Your browser            ©¶
-©¶  (local HTTP server     ©¶?©§©§©§©§©§©§©§?©¶  (renders the chat UI,   ©¶
-©¶   on 127.0.0.1, runs    ©¶ localhost©¶  sends prompts, receives ©¶
-©¶   the model, serves UI) ©¶         ©¶  streamed replies)       ©¶
-©∏©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©º         ©∏©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©§©º
-              ©¶
-              ®ã
+‚îå‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îê         ‚îå‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îê
+‚îÇ  llm-win1.0.exe         ‚îÇ  HTTP   ‚îÇ  Your browser            ‚îÇ
+‚îÇ  (local HTTP server     ‚îÇ‚óÑ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚ñ∫‚îÇ  (renders the chat UI,   ‚îÇ
+‚îÇ   on 127.0.0.1, runs    ‚îÇ localhost‚îÇ  sends prompts, receives ‚îÇ
+‚îÇ   the model, serves UI) ‚îÇ         ‚îÇ  streamed replies)       ‚îÇ
+‚îî‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îò         ‚îî‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îÄ‚îò
+              ‚îÇ
+              ‚ñº
        .gguf model file
        (loaded from disk)
 ```
@@ -81,44 +81,44 @@ This is why `libcurl.dll` ships alongside: the program handles its own HTTP tran
 
 ---
 
-## ? What you get in the chat
+## ‚ú® What you get in the chat
 
 - **Text input** with send button and keyboard shortcuts
-- **Settings panel** °™ context size, temperature, system prompt
-- **Chat history** °™ persisted locally between launches
-- **Code highlighting** °™ fenced code blocks render with syntax colours
-- **Streaming replies** °™ tokens appear as they're generated, no waiting for the full answer
+- **Settings panel** ‚Äî context size, temperature, system prompt
+- **Chat history** ‚Äî persisted locally between launches
+- **Code highlighting** ‚Äî fenced code blocks render with syntax colours
+- **Streaming replies** ‚Äî tokens appear as they're generated, no waiting for the full answer
 
 ---
 
-## ? Picking a model
+## üß† Picking a model
 
-You bring the model °™ the program doesn't download anything and ships with no default. Any **GGUF** file works, but size matters more than name. A rough guide to what your hardware can handle:
+You bring the model ‚Äî the program doesn't download anything and ships with no default. Any **GGUF** file works, but size matters more than name. A rough guide to what your hardware can handle:
 
 | Your GPU VRAM (or system RAM if CPU-only) | Comfortable model size (Q4_K_M) |
 |---|---|
 | 4 GB | 3B |
-| 6 GB | 3B®C7B |
-| 8 GB | 7B®C8B |
-| 12 GB | 7B®C14B |
-| 16 GB | 13B®C14B |
-| 24 GB | 13B®C32B |
+| 6 GB | 3B‚Äì7B |
+| 8 GB | 7B‚Äì8B |
+| 12 GB | 7B‚Äì14B |
+| 16 GB | 13B‚Äì14B |
+| 24 GB | 13B‚Äì32B |
 | 48 GB+ | up to 70B |
 
 `Q4_K_M` is the usual sweet spot between quality and size for GGUF models. Larger quantizations (`Q5_K_M`, `Q6_K`, `Q8_0`) improve quality slightly and cost proportionally more memory.
 
 > [!WARNING]
-> The numbers above are **weights only**. Context and runtime overhead add roughly **15®C20%**. If your model "almost fits" °™ it probably doesn't. Pick the next tier down.
+> The numbers above are **weights only**. Context and runtime overhead add roughly **15‚Äì20%**. If your model "almost fits" ‚Äî it probably doesn't. Pick the next tier down.
 
 ### Where to find GGUF models
 
-The program doesn't ship models or point to a specific host. Common sources are Hugging Face repositories tagged `gguf` °™ search by model family (Llama, Qwen, Mistral, Gemma, Phi) plus `gguf`. Download a single `.gguf` file, not a whole repo.
+The program doesn't ship models or point to a specific host. Common sources are Hugging Face repositories tagged `gguf` ‚Äî search by model family (Llama, Qwen, Mistral, Gemma, Phi) plus `gguf`. Download a single `.gguf` file, not a whole repo.
 
 ---
 
-## ? Privacy
+## üîí Privacy
 
-- The HTTP server binds to **`127.0.0.1`** °™ nothing is exposed to your local network.
+- The HTTP server binds to **`127.0.0.1`** ‚Äî nothing is exposed to your local network.
 - No telemetry, no analytics, no "phone home".
 - No accounts, no API keys, no cloud inference.
 - Chat history lives on your disk, in whatever folder you launched from.
@@ -127,10 +127,10 @@ The only network activity is whatever **your browser** does independently (and t
 
 ---
 
-## ? Requirements
+## üìã Requirements
 
 - Windows 10 22H2 or Windows 11, x64
-- A modern browser (Edge, Chrome, Firefox °™ anything from 2022+)
+- A modern browser (Edge, Chrome, Firefox ‚Äî anything from 2022+)
 - A `.gguf` model file of your choice
 - Enough RAM/VRAM for the model you pick (see table above)
 
@@ -138,22 +138,22 @@ No .NET runtime, no Visual C++ Redistributable, no Python, no extra installs.
 
 ---
 
-## ? Troubleshooting
+## üßØ Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `libcurl.dll was not found` | DLL missing or blocked | Keep all files together; unblock the zip before extracting (Properties °˙ Unblock) |
+| `libcurl.dll was not found` | DLL missing or blocked | Keep all files together; unblock the zip before extracting (Properties ‚Üí Unblock) |
 | `0xc000007b` on launch | 32-bit DLL next to 64-bit exe | Re-download the release; ensure the bundled `libcurl.dll` is the x64 one |
 | Browser shows "site can't be reached" | Local server didn't start or port busy | Check the console window for the exact URL; close other programs on that port and retry |
 | Browser doesn't open automatically | Default browser not registered | Manually open the URL printed in the console window |
 | Nothing to chat with on first run | No model selected (there is no default) | Pick a `.gguf` file when prompted |
 | Settings are not saving | `gup.xml` is missing or read-only | Ensure `gup.xml` is in the same folder and not marked as read-only |
-| Model loads but replies are very slow | Model too large for GPU °˙ falling back to CPU | Pick a smaller model or a lower quantization |
-| SmartScreen warning on first run | Unsigned build | Verify SHA256 against the release page; click "More info" °˙ "Run anyway" |
+| Model loads but replies are very slow | Model too large for GPU ‚Üí falling back to CPU | Pick a smaller model or a lower quantization |
+| SmartScreen warning on first run | Unsigned build | Verify SHA256 against the release page; click "More info" ‚Üí "Run anyway" |
 
 ---
 
-## ? FAQ
+## ‚ùì FAQ
 
 **Does it download models for me?**
 No. You download the `.gguf` yourself and point the program at it. There is no default model and no catalog.
@@ -171,13 +171,13 @@ Yes, but slowly. CPU-only inference on a small model (3B Q4) is usable for casua
 No. Everything stays on your machine. See [Privacy](#-privacy).
 
 **Why three files instead of one?**
-`libcurl.dll` is a shared dependency °™ bundling it statically would balloon the `.exe` and complicate updates. `gup.xml` is kept separate so you can easily edit or back up your settings without rebuilding the program.
+`libcurl.dll` is a shared dependency ‚Äî bundling it statically would balloon the `.exe` and complicate updates. `gup.xml` is kept separate so you can easily edit or back up your settings without rebuilding the program.
 
 ---
 
-## ? Changelog
+## üìù Changelog
 
-### v1.0.0 °™ 2026-12-01
+### v1.0.0 ‚Äî 2026-12-01
 - Initial release
 - Portable `.exe` + `gup.xml` + `libcurl.dll`
 - Loads any GGUF model, serves a local chat UI on `127.0.0.1`
@@ -187,7 +187,7 @@ No. Everything stays on your machine. See [Privacy](#-privacy).
 
 ---
 
-## ? Contributing
+## ü§ù Contributing
 
 Bug reports are most useful when they include:
 - Windows version (`winver`)
@@ -199,16 +199,16 @@ Open an issue in the **Issues** tab of this repository.
 
 ---
 
-## ? License
+## üìÑ License
 
-This project is released under the **MIT License** °™ see [LICENSE.txt](LICENSE.txt).
+This project is released under the **MIT License** ‚Äî see [LICENSE.txt](LICENSE.txt).
 
 Bundled third-party component:
 
-- `libcurl.dll` °™ [curl license](https://curl.se/docs/copyright.html), see [LICENSE-libcurl.txt](LICENSE-libcurl.txt)
+- `libcurl.dll` ‚Äî [curl license](https://curl.se/docs/copyright.html), see [LICENSE-libcurl.txt](LICENSE-libcurl.txt)
 
 <div align="center">
 
-**If this saved you an evening of setup °™ ? the repo.**
+**If this saved you an evening of setup ‚Äî ‚≠ê the repo.**
 
 </div>
