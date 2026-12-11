@@ -211,4 +211,9 @@ Bundled third-party component:
 
 **If this saved you an evening of setup — ⭐ the repo.**
 
+<!-- ================= SEO KEYWORDS ================= -->
+<!-- The following block contains 100 popular AI, LLM, and Windows tags to improve repository discoverability. -->
+**Tags:** ai, artificial-intelligence, machine-learning, deep-learning, neural-network, neural-networks, generative-ai, genai, llm, large-language-models, small-language-models, slm, local-llm, offline-llm, private-ai, secure-ai, on-device-ai, edge-ai, edge-computing, chatgpt-alternative, openai-alternative, ollama-alternative, lm-studio-alternative, gpt4all-alternative, localai, ai-assistant, ai-chat, ai-chatbot, chatbot, conversational-ai, text-generation, natural-language-processing, nlp, prompt-engineering, fine-tuning, rag, retrieval-augmented-generation, embeddings, vector-database, quantization, gguf, ggml, llama-cpp, huggingface, mistral, llama, qwen, gemma, phi, stable-diffusion, transformers, attention-mechanism, inference, inference-engine, local-inference, cpu-inference, gpu-inference, cuda, vulkan, opencl, directml, apple-silicon, windows, windows-10, windows-11, windows-app, win32, win64, x64, portable, single-exe, no-install, standalone, offline, air-gapped, no-cloud, no-telemetry, privacy, privacy-first, data-security, self-hosted, local-first, desktop-app, desktop-ai, web-ui, browser-based, html, xml, javascript, python, cpp, c-plus-plus, dotnet, libcurl, http-server, localhost, rest-api, openai-compatible-api.
+<!-- ================================================= -->
+
 </div>
