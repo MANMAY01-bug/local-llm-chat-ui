@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🪟 windows-local-llm-kit
+# 🪟 windows-local-llm-chat-ui
 
 **A portable Windows `.exe` that turns any `.gguf` model into a browser chat — no install, no cloud, no API keys.**
 
