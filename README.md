@@ -86,7 +86,7 @@ The program runs as two cooperating pieces on your own machine:
 ┌─────────────────────────┐         ┌──────────────────────────┐
 │  llm-win1.1.exe         │  HTTP   │  Your browser            │
 │  (local HTTP server     │◄───────►│  (renders the agent UI,  │
-│   on 127.0.0.1, runs    │ localhost│  executes actions,       │
+│   on 127.0.0.1, runs    │localhost│  executes actions,       │
 │   the model, serves UI) │         │  sends prompts)          │
 └─────────────────────────┘         └──────────────────────────┘
               │
