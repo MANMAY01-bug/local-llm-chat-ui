@@ -107,13 +107,11 @@ You bring the model — the program doesn't download anything and ships with no 
 
 | Your GPU VRAM (or system RAM if CPU-only) | Comfortable model size (Q4_K_M) |
 |---|---|
-| 4 GB | 3B |
-| 6 GB | 3B–7B |
-| 8 GB | 7B–8B |
-| 12 GB | 7B–14B |
-| 16 GB | 13B–14B |
-| 24 GB | 13B–32B |
-| 48 GB+ | up to 70B |
+| 4 GB | 8B-9B |
+| 8 GB | 14B-16B |
+| 12 GB | 22B |
+| 16 GB | 35B |
+| 24 GB+ | up to 70B |
 
 `Q4_K_M` is the usual sweet spot between quality and size for GGUF models.
 
