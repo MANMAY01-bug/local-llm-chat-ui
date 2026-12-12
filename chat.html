@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qwen 4-35B-A3B — Chat UI</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --panel: #161b22;
+            --border: #30363d;
+            --text: #e6edf3;
+            --muted: #8b949e;
+            --accent: #2f81f7;
+            --accent-hover: #1f6feb;
+            --user-bg: #1c2d41;
+            --bot-bg: #21262d;
+            --code-bg: #0d1117;
+            --radius: 12px;
+            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --mono: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 12px; }
+
+        .logo {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, #2f81f7, #a371f7);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 14px; color: #fff;
+        }
+
+        .header-title h1 { font-size: 15px; font-weight: 600; }
+        .header-title p { font-size: 12px; color: var(--muted); }
+
+        .header-actions { display: flex; gap: 8px; }
+
+        .btn-icon {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            width: 34px; height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            transition: all 0.15s;
+        }
+
+        .btn-icon:hover { background: var(--border); color: var(--text); }
+        .btn-icon.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+        .settings-panel {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            flex-shrink: 0;
+            transition: max-height 0.35s ease, padding 0.35s ease;
+        }
+
+        .settings-panel.open {
+            max-height: 900px;
+            padding: 16px 20px 20px;
+            overflow-y: auto;
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-header h2 { font-size: 14px; font-weight: 600; }
+
+        .settings-header .actions { display: flex; gap: 8px; }
+
+        .btn-sm {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: all 0.15s;
+        }
+
+        .btn-sm:hover { background: var(--border); color: var(--text); }
+        .btn-sm.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn-sm.primary:hover { background: var(--accent-hover); }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .setting-item { display: flex; flex-direction: column; }
+
+        .setting-item label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .setting-item label .range-value {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 600;
+            font-family: var(--mono);
+        }
+
+        .setting-item .hint {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 6px;
+            line-height: 1.45;
+            font-weight: 400;
+        }
+
+        .setting-item .hint .rec {
+            color: #3fb950;
+        }
+
+        .setting-item input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .setting-item input[type="number"],
+        .setting-item input[type="text"],
+        .setting-item select {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-family: var(--font);
+            font-size: 13px;
+        }
+
+        .setting-item input:focus,
+        .setting-item select:focus,
+        .setting-item textarea:focus { outline: none; border-color: var(--accent); }
+
+        .setting-item textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-family: var(--font);
+            font-size: 13px;
+            resize: vertical;
+            min-height: 70px;
+            line-height: 1.5;
+        }
+
+        .setting-item.full { grid-column: 1 / -1; }
+
+        .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+        .preset-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: all 0.15s;
+        }
+
+        .preset-btn:hover { border-color: var(--accent); color: var(--text); }
+        .preset-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-container::-webkit-scrollbar { width: 8px; }
+        .chat-container::-webkit-scrollbar-track { background: transparent; }
+        .chat-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+
+        .avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 600;
+        }
+
+        .avatar.bot {
+            background: linear-gradient(135deg, #2f81f7, #a371f7);
+            color: #fff;
+        }
+
+        .avatar.user-avatar {
+            background: var(--user-bg);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .msg-content {
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .message.bot .msg-content {
+            background: var(--bot-bg);
+            border: 1px solid var(--border);
+            border-top-left-radius: 4px;
+        }
+
+        .message.user .msg-content {
+            background: var(--user-bg);
+            border: 1px solid #1f3a5f;
+            border-top-right-radius: 4px;
+        }
+
+        .msg-content p { margin-bottom: 8px; }
+        .msg-content p:last-child { margin-bottom: 0; }
+
+        .msg-content code {
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--mono);
+            font-size: 13px;
+            color: #79c0ff;
+        }
+
+        .msg-content pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+
+        .msg-content pre code {
+            background: none;
+            padding: 0;
+            color: #e6edf3;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .msg-meta {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--mono);
+        }
+
+        .msg-meta .speed { color: #3fb950; font-weight: 600; }
+        .msg-meta .sep { opacity: 0.5; }
+
+        .typing-indicator {
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px 0;
+        }
+
+        .typing-indicator span {
+            width: 8px; height: 8px;
+            background: var(--muted);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite both;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .input-area {
+            background: var(--panel);
+            border-top: 1px solid var(--border);
+            padding: 16px 20px;
+            flex-shrink: 0;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .input-wrapper textarea {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            font-family: var(--font);
+            font-size: 14px;
+            resize: none;
+            min-height: 48px;
+            max-height: 200px;
+            line-height: 1.5;
+            transition: border-color 0.15s;
+        }
+
+        .input-wrapper textarea:focus { outline: none; border-color: var(--accent); }
+        .input-wrapper textarea::placeholder { color: var(--muted); }
+
+        .btn-send {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            width: 48px; height: 48px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .btn-send:hover { background: var(--accent-hover); }
+        .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .input-hint {
+            text-align: center;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 8px;
+            font-size: 11px;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            background: var(--panel);
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+
+        @media (max-width: 600px) {
+            .message { max-width: 95%; }
+            .settings-grid { grid-template-columns: 1fr; }
+            header { padding: 10px 14px; }
+            .chat-container { padding: 14px; }
+            .input-area { padding: 12px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="logo">Q4</div>
+            <div class="header-title">
+                <h1>Qwen 4-35B-A3B</h1>
+                <p>35B MoE · 3B active · 1M context</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn-icon" id="settingsToggle" title="Настройки">⚙️</button>
+            <button class="btn-icon" id="clearChat" title="Очистить чат">🗑️</button>
+        </div>
+    </header>
+
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-header">
+            <h2>⚙️ Настройки генерации</h2>
+            <div class="actions">
+                <button class="btn-sm" id="resetSettings">Сбросить</button>
+                <button class="btn-sm primary" id="applySettings">Применить</button>
+            </div>
+        </div>
+
+        <div class="settings-grid">
+            <div class="setting-item full">
+                <label>Пресеты</label>
+                <div class="presets" id="presetsContainer">
+                    <button class="preset-btn" data-preset="creative">🎨 Творческий</button>
+                    <button class="preset-btn active" data-preset="balanced">⚖️ Сбалансированный</button>
+                    <button class="preset-btn" data-preset="precise">🎯 Точный</button>
+                    <button class="preset-btn" data-preset="code">💻 Код</button>
+                </div>
+                <div class="hint">Готовые наборы параметров. <b>Творческий</b> — для рассказов и брейншторма, <b>Точный</b> — для фактов, <b>Код</b> — для программирования.</div>
+            </div>
+
+            <div class="setting-item">
+                <label>Модель</label>
+                <select id="modelSelect">
+                    <option value="qwen4-35b-a3b">Qwen 4-35B-A3B (MoE)</option>
+                    <option value="qwen4-35b-a3b-q4">Qwen 4-35B-A3B Q4_K_M</option>
+                    <option value="qwen4-35b-a3b-q8">Qwen 4-35B-A3B Q8_0</option>
+                </select>
+                <div class="hint">Вариант модели. <b>Q4_K_M</b> — меньше RAM и быстрее, <b>Q8_0</b> — выше качество, но тяжелее.</div>
+            </div>
+
+            <div class="setting-item">
+                <label>Температура <span class="range-value" id="tempValue">0.70</span></label>
+                <input type="range" id="temperature" min="0" max="2" step="0.05" value="0.7">
+                <div class="hint">Случайность ответов. Ниже — предсказуемо, выше — креативно. <span class="rec">Рекомендуется 0.6–0.9</span>.</div>
+            </div>
+
+            <div class="setting-item">
+                <label>Top-P <span class="range-value" id="topPValue">0.90</span></label>
+                <input type="range" id="topP" min="0" max="1" step="0.01" value="0.9">
+                <div class="hint">Отсекает маловероятные токены. 0.9 — берём из верхних 90% вероятностной массы. <span class="rec">Рекомендуется 0.85–0.95</span>.</div>
+            </div>
+
+            <div class="setting-item">
+                <label>Top-K <span class="range-value" id="topKValue">40</span></label>
+                <input type="range" id="topK" min="1" max="100" step="1" value="40">
+                <div class="hint">Из скольких самых вероятных токенов выбирать. Меньше — стабильнее, больше — разнообразнее. <span class="rec">Рекомендуется 20–50</span>.</div>
+            </div>
+
+            <div class="setting-item">
+                <label>Repeat Penalty <span class="range-value" id="repeatPenaltyValue">1.10</span></label>
+                <input type="range" id="repeatPenalty" min="1" max="2" step="0.05" value="1.1">
+                <div class="hint">Штраф за повторы. 1.0 — без штрафа, выше — модель избегает зацикливания. <span class="rec">Рекомендуется 1.05–1.2</span>.</div>
+            </div>
+
+            <div class="setting-item">
+                <label>Макс. токенов <span class="range-value" id="maxTokensValue">2048</span></label>
+                <input type="range" id="maxTokens" min="128" max="8192" step="128" value="2048">
+                <div class="hint">Максимальная длина ответа. 1 токен ≈ 0.7 слова. 2048 ≈ ~1400 слов.</div>
+            </div>
+
+            <div class="setting-item">
+                <label>Контекст <span class="range-value" id="contextValue">32768</span></label>
+                <input type="range" id="contextSize" min="2048" max="1000000" step="2048" value="32768">
+                <div class="hint">Сколько токенов модель «помнит» в диалоге. Чем больше — тем длиннее может быть переписка и документы.</div>
+            </div>
+
+            <div class="setting-item">
+                <label>Сид (seed)</label>
+                <input type="number" id="seed" value="-1" placeholder="-1 = случайный">
+                <div class="hint">Фиксирует генерацию для воспроизводимости. <b>-1</b> — случайный seed каждый раз.</div>
+            </div>
+
+            <div class="setting-item full">
+                <label>Системный промпт</label>
+                <textarea id="systemPrompt" rows="3">Ты — Qwen 4-35B-A3B, полезный и дружелюбный ИИ-ассистент. Отвечай кратко и по делу.</textarea>
+                <div class="hint">Инструкция, которая задаёт роль и стиль модели. Например: «Отвечай как senior-разработчик», «Ты — переводчик», «Отвечай только кодом».</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-container" id="chatContainer"></div>
+
+    <div class="input-area">
+        <div class="input-wrapper">
+            <textarea id="userInput" rows="1" placeholder="Введите сообщение..."></textarea>
+            <button class="btn-send" id="sendBtn" title="Отправить">➤</button>
+        </div>
+        <div class="input-hint">Enter — отправить · Shift+Enter — новая строка</div>
+    </div>
+
+    <footer>
+        <a href="https://github.com/MANMAY01-bug/local-llm-chat-ui" target="_blank">local-llm-chat-ui</a> · MIT License
+    </footer>
+
+    <script>
+        (function() {
+            "use strict";
+
+            const chatContainer = document.getElementById('chatContainer');
+            const userInput = document.getElementById('userInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const settingsToggle = document.getElementById('settingsToggle');
+            const settingsPanel = document.getElementById('settingsPanel');
+            const clearChatBtn = document.getElementById('clearChat');
+            const resetSettingsBtn = document.getElementById('resetSettings');
+            const applySettingsBtn = document.getElementById('applySettings');
+            const presetsContainer = document.getElementById('presetsContainer');
+
+            const modelSelect = document.getElementById('modelSelect');
+            const tempSlider = document.getElementById('temperature');
+            const tempValue = document.getElementById('tempValue');
+            const topPSlider = document.getElementById('topP');
+            const topPValue = document.getElementById('topPValue');
+            const topKSlider = document.getElementById('topK');
+            const topKValue = document.getElementById('topKValue');
+            const repeatPenaltySlider = document.getElementById('repeatPenalty');
+            const repeatPenaltyValue = document.getElementById('repeatPenaltyValue');
+            const maxTokensSlider = document.getElementById('maxTokens');
+            const maxTokensValue = document.getElementById('maxTokensValue');
+            const contextSlider = document.getElementById('contextSize');
+            const contextValue = document.getElementById('contextValue');
+            const seedInput = document.getElementById('seed');
+            const systemPromptInput = document.getElementById('systemPrompt');
+
+            let isGenerating = false;
+            let messageHistory = [];
+
+            const DEFAULT_SETTINGS = {
+                model: 'qwen4-35b-a3b',
+                temperature: 0.7,
+                topP: 0.9,
+                topK: 40,
+                repeatPenalty: 1.1,
+                maxTokens: 2048,
+                contextSize: 32768,
+                seed: -1,
+                systemPrompt: 'Ты — Qwen 4-35B-A3B, полезный и дружелюбный ИИ-ассистент. Отвечай кратко и по делу.'
+            };
+
+            let currentSettings = { ...DEFAULT_SETTINGS };
+
+            const PRESETS = {
+                creative: { temperature: 1.3, topP: 0.98, topK: 80, repeatPenalty: 1.05, maxTokens: 4096 },
+                balanced: { temperature: 0.7, topP: 0.9, topK: 40, repeatPenalty: 1.1, maxTokens: 2048 },
+                precise:  { temperature: 0.2, topP: 0.7, topK: 20, repeatPenalty: 1.15, maxTokens: 1024 },
+                code:     { temperature: 0.3, topP: 0.85, topK: 30, repeatPenalty: 1.1, maxTokens: 4096 }
+            };
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function formatMessage(text) {
+                let safe = escapeHtml(text);
+                safe = safe.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+                    return `<pre><code>${code.trim()}</code></pre>`;
+                });
+                safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+                safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+                safe = safe.replace(/\n/g, '<br>');
+                return safe;
+            }
+
+            function scrollToBottom() {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+
+            function buildMeta(speed, elapsed) {
+                const meta = document.createElement('div');
+                meta.className = 'msg-meta';
+                meta.innerHTML = `<span>${currentSettings.model}</span><span class="sep">·</span><span class="speed">${speed} тк/с</span><span class="sep">·</span><span>${elapsed.toFixed(1)} с</span>`;
+                return meta;
+            }
+
+            function settingsToUI(s) {
+                modelSelect.value = s.model;
+                tempSlider.value = s.temperature;
+                tempValue.textContent = Number(s.temperature).toFixed(2);
+                topPSlider.value = s.topP;
+                topPValue.textContent = Number(s.topP).toFixed(2);
+                topKSlider.value = s.topK;
+                topKValue.textContent = s.topK;
+                repeatPenaltySlider.value = s.repeatPenalty;
+                repeatPenaltyValue.textContent = Number(s.repeatPenalty).toFixed(2);
+                maxTokensSlider.value = s.maxTokens;
+                maxTokensValue.textContent = s.maxTokens;
+                contextSlider.value = s.contextSize;
+                contextValue.textContent = s.contextSize;
+                seedInput.value = s.seed;
+                systemPromptInput.value = s.systemPrompt;
+            }
+
+            function uiToSettings() {
+                return {
+                    model: modelSelect.value,
+                    temperature: parseFloat(tempSlider.value),
+                    topP: parseFloat(topPSlider.value),
+                    topK: parseInt(topKSlider.value, 10),
+                    repeatPenalty: parseFloat(repeatPenaltySlider.value),
+                    maxTokens: parseInt(maxTokensSlider.value, 10),
+                    contextSize: parseInt(contextSlider.value, 10),
+                    seed: parseInt(seedInput.value, 10) || -1,
+                    systemPrompt: systemPromptInput.value
+                };
+            }
+
+            function saveSettings() {
+                try { localStorage.setItem('qwen4-settings', JSON.stringify(currentSettings)); } catch (e) {}
+            }
+
+            function loadSettings() {
+                try {
+                    const raw = localStorage.getItem('qwen4-settings');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        currentSettings = { ...DEFAULT_SETTINGS, ...parsed };
+                    }
+                } catch (e) {}
+            }
+
+            function updatePresetHighlight() {
+                const presets = presetsContainer.querySelectorAll('.preset-btn');
+                presets.forEach(p => p.classList.remove('active'));
+                const s = currentSettings;
+                for (const [name, cfg] of Object.entries(PRESETS)) {
+                    let match = true;
+                    for (const key of Object.keys(cfg)) {
+                        if (Math.abs(s[key] - cfg[key]) > 0.001) { match = false; break; }
+                    }
+                    if (match) {
+                        const btn = presetsContainer.querySelector(`[data-preset="${name}"]`);
+                        if (btn) btn.classList.add('active');
+                        return;
+                    }
+                }
+            }
+
+            tempSlider.addEventListener('input', () => { tempValue.textContent = parseFloat(tempSlider.value).toFixed(2); });
+            topPSlider.addEventListener('input', () => { topPValue.textContent = parseFloat(topPSlider.value).toFixed(2); });
+            topKSlider.addEventListener('input', () => { topKValue.textContent = topKSlider.value; });
+            repeatPenaltySlider.addEventListener('input', () => { repeatPenaltyValue.textContent = parseFloat(repeatPenaltySlider.value).toFixed(2); });
+            maxTokensSlider.addEventListener('input', () => { maxTokensValue.textContent = maxTokensSlider.value; });
+            contextSlider.addEventListener('input', () => { contextValue.textContent = contextSlider.value; });
+
+            presetsContainer.addEventListener('click', (e) => {
+                const btn = e.target.closest('.preset-btn');
+                if (!btn) return;
+                const preset = PRESETS[btn.dataset.preset];
+                if (!preset) return;
+
+                for (const [k, v] of Object.entries(preset)) {
+                    const slider = document.getElementById(k);
+                    const valueEl = document.getElementById(k + 'Value');
+                    if (slider) {
+                        slider.value = v;
+                        if (valueEl) valueEl.textContent = (k === 'topK' || k === 'maxTokens') ? v : Number(v).toFixed(2);
+                    }
+                }
+                presetsContainer.querySelectorAll('.preset-btn').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+            });
+
+            applySettingsBtn.addEventListener('click', () => {
+                currentSettings = uiToSettings();
+                saveSettings();
+                updatePresetHighlight();
+                applySettingsBtn.textContent = '✓ Сохранено';
+                setTimeout(() => { applySettingsBtn.textContent = 'Применить'; }, 1500);
+            });
+
+            resetSettingsBtn.addEventListener('click', () => {
+                currentSettings = { ...DEFAULT_SETTINGS };
+                settingsToUI(currentSettings);
+                saveSettings();
+                updatePresetHighlight();
+            });
+
+            settingsToggle.addEventListener('click', () => {
+                settingsPanel.classList.toggle('open');
+                settingsToggle.classList.toggle('active');
+            });
+
+            clearChatBtn.addEventListener('click', () => {
+                chatContainer.innerHTML = '';
+                messageHistory = [];
+                seedConversation();
+            });
+
+            function addMessage(role, text, isStreaming = false) {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = `message ${role}`;
+
+                const avatar = document.createElement('div');
+                avatar.className = `avatar ${role === 'user' ? 'user-avatar' : 'bot'}`;
+                avatar.textContent = role === 'user' ? '👤' : 'Q';
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'msg-content';
+
+                if (isStreaming) {
+                    contentDiv.innerHTML = '<span class="typing-indicator"><span></span><span></span><span></span></span>';
+                } else {
+                    contentDiv.innerHTML = formatMessage(text);
+                }
+
+                msgDiv.appendChild(avatar);
+                msgDiv.appendChild(contentDiv);
+                chatContainer.appendChild(msgDiv);
+                scrollToBottom();
+
+                return { msgDiv, contentDiv };
+            }
+
+            const cannedResponses = [
+                {
+                    keywords: ['привет', 'здравствуй', 'hi', 'hello', 'приветствую'],
+                    response: `Привет! 👋 Я — Qwen 4-35B-A3B, открытая MoE-модель от Alibaba. У меня 35 млрд параметров, но на каждом шаге активируется всего ~3 млрд. Поддерживаю контекст до 1 миллиона токенов. Чем помочь?`
+                },
+                {
+                    keywords: ['код', 'code', 'программ', 'python', 'javascript', 'напиши'],
+                    response: `Конечно! Пример на Python для работы с локальной моделью через HTTP API:
+
+\`\`\`python
+import requests
+
+def chat(prompt, port=8080):
+    url = f"http://127.0.0.1:{port}/v1/chat/completions"
+    payload = {
+        "model": "qwen4-35b-a3b",
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.7,
+        "stream": False
+    }
+    r = requests.post(url, json=payload)
+    return r.json()["choices"][0]["message"]["content"]
+
+print(chat("Объясни, что такое MoE"))
+\`\`\`
+
+Этот код работает с вашим \`llm-win1.0.exe\`, который поднимает локальный сервер. 🚀`
+                },
+                {
+                    keywords: ['moe', 'mixture', 'архитектур', 'параметр'],
+                    response: `**MoE (Mixture of Experts)** — архитектура, где модель состоит из множества "экспертов", и для каждого токена активируется только их часть.
+
+В Qwen 4-35B-A3B:
+- **Всего параметров:** 35 млрд
+- **Активных на шаг:** ~3 млрд
+- **Контекстное окно:** до 1 млн токенов
+
+Это позволяет быть быстрее и легче, чем плотная модель того же размера.`
+                },
+                {
+                    keywords: ['контекст', 'токен', 'окно', '1m', 'миллион'],
+                    response: `Qwen 4-35B-A3B поддерживает контекст **1 000 000 токенов** (1M). Это примерно:
+
+- ~750 000 слов на английском
+- ~500 000 слов на русском
+- Несколько романов «Война и мир»
+
+Ключевая особенность модели — работа с очень длинными документами и диалогами.`
+                },
+                {
+                    keywords: ['qwen', 'alibaba', 'кто ты', 'что ты', 'расскажи о себе'],
+                    response: `Я — **Qwen 4-35B-A3B**, открытая языковая модель от Alibaba Cloud (Tongyi Qianwen).
+
+- **Архитектура:** Sparse MoE
+- **Всего параметров:** 35B
+- **Активных:** ~3B на шаг
+- **Контекст:** 1M токенов
+- **Лицензия:** Apache 2.0
+
+Оптимизирована для работы на локальном оборудовании.`
+                },
+                {
+                    keywords: ['gguf', 'модель', 'локально', 'windows', 'exe', 'установ'],
+                    response: `\`local-llm-chat-ui\` — портативное Windows-приложение:
+
+1. **Без установки** — три файла в папке.
+2. **Любые GGUF-модели**, включая Qwen 4-35B-A3B.
+3. **Локальный сервер** на \`127.0.0.1\` + чат в браузере.
+4. **Без облака** — данные остаются на вашем ПК.
+
+Скачайте GGUF-версию модели (например, \`unsloth/Qwen4-35B-A3B-GGUF\`) и запустите \`llm-win1.0.exe\`.`
+                },
+                {
+                    keywords: ['спасибо', 'благодар', 'thanks'],
+                    response: `Пожалуйста! Рад был помочь. 😊`
+                }
+            ];
+
+            const defaultResponse = `Интересный вопрос! Могу обсудить:
+
+- Архитектуру **Qwen 4-35B-A3B**
+- **GGUF-модели** и локальный инференс
+- **Код** на Python, JavaScript
+- Настройку \`local-llm-chat-ui\`
+
+Спросите что-нибудь из этого списка.`;
+
+            function pickResponse(userText) {
+                const lower = userText.toLowerCase().trim();
+                for (const item of cannedResponses) {
+                    if (item.keywords.some(kw => lower.includes(kw))) return item.response;
+                }
+                return defaultResponse;
+            }
+
+            function getStreamSpeed() {
+                const t = currentSettings.temperature;
+                return Math.max(8, 30 / (0.5 + t * 0.7));
+            }
+
+            function streamResponse(text, contentDiv, onComplete) {
+                const maxWords = Math.max(20, Math.floor(currentSettings.maxTokens / 1.3));
+                const words = text.split(/(\s+)/);
+                const limit = Math.min(words.length, maxWords * 2);
+                let index = 0;
+                const speed = getStreamSpeed();
+                const startTime = performance.now();
+                const totalTokens = Math.max(1, Math.round(text.length / 3.5));
+
+                function tick() {
+                    if (index >= limit) {
+                        contentDiv.innerHTML = formatMessage(text);
+                        const elapsed = (performance.now() - startTime) / 1000;
+                        const tokPerSec = Math.max(1, Math.round(totalTokens / Math.max(elapsed, 0.1)));
+                        if (onComplete) onComplete({ elapsed, speed: tokPerSec, tokens: totalTokens });
+                        return;
+                    }
+                    let partial = '';
+                    for (let i = 0; i <= index; i++) partial += words[i];
+                    contentDiv.textContent = partial;
+                    index++;
+                    scrollToBottom();
+                    const jitter = (Math.random() - 0.5) * currentSettings.temperature * 15;
+                    setTimeout(tick, Math.max(5, speed + jitter));
+                }
+                tick();
+            }
+
+            function handleSend() {
+                const text = userInput.value.trim();
+                if (!text || isGenerating) return;
+
+                addMessage('user', text);
+                messageHistory.push({ role: 'user', content: text });
+
+                userInput.value = '';
+                userInput.style.height = 'auto';
+                isGenerating = true;
+                sendBtn.disabled = true;
+                userInput.disabled = true;
+
+                const { contentDiv } = addMessage('bot', '', true);
+                const thinkTime = 400 + Math.random() * 600;
+
+                setTimeout(() => {
+                    const response = pickResponse(text);
+                    streamResponse(response, contentDiv, ({ elapsed, speed }) => {
+                        isGenerating = false;
+                        sendBtn.disabled = false;
+                        userInput.disabled = false;
+                        userInput.focus();
+                        messageHistory.push({ role: 'assistant', content: response });
+                        contentDiv.appendChild(buildMeta(speed, elapsed));
+                        scrollToBottom();
+                    });
+                }, thinkTime);
+            }
+
+            sendBtn.addEventListener('click', handleSend);
+
+            userInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                }
+            });
+
+            userInput.addEventListener('input', () => {
+                userInput.style.height = 'auto';
+                userInput.style.height = Math.min(userInput.scrollHeight, 200) + 'px';
+            });
+
+            function seedConversation() {
+                const dialog = [
+                    { role: 'user', text: 'Привет! Расскажи в двух словах о себе.' },
+                    {
+                        role: 'bot',
+                        text: 'Привет! 👋 Я — Qwen 4-35B-A3B. Открытая MoE-модель от Alibaba: 35 млрд параметров, но активных на шаг всего ~3 млрд. Контекст — до 1 млн токенов. Лицензия Apache 2.0.',
+                        meta: { speed: 42, elapsed: 1.2 }
+                    },
+                    { role: 'user', text: 'А что такое MoE?' },
+                    {
+                        role: 'bot',
+                        text: 'MoE (Mixture of Experts) — архитектура, где модель состоит из множества "экспертов", но на каждом шаге активируется только их часть. У меня 35B параметров всего, но ~3B активных — это быстрее и дешевле, чем плотная модель того же размера, при сопоставимом качестве.',
+                        meta: { speed: 38, elapsed: 2.1 }
+                    }
+                ];
+
+                for (const m of dialog) {
+                    if (m.role === 'user') {
+                        addMessage('user', m.text);
+                    } else {
+                        const { contentDiv } = addMessage('bot', m.text);
+                        contentDiv.appendChild(buildMeta(m.meta.speed, m.meta.elapsed));
+                    }
+                    messageHistory.push({ role: m.role, content: m.text });
+                }
+            }
+
+            loadSettings();
+            settingsToUI(currentSettings);
+            updatePresetHighlight();
+            seedConversation();
+            userInput.focus();
+        })();
+    </script>
+</body>
+</html>
