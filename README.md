@@ -97,14 +97,24 @@ You bring the model — the program doesn't download anything and ships with no 
 
 | Your GPU VRAM (or system RAM if CPU-only) | Comfortable model size (Q4_K_M) |
 |---|---|
-| 4 GB | 3B |
-| 6 GB | 3B–7B |
-| 8 GB | 7B–8B |
-| 12 GB | 7B–14B |
-| 16 GB | 13B–14B |
-| 24 GB | 13B–32B |
-| 48 GB+ | up to 70B |
+| 4 GB | 8B-9B |
+| 8 GB | 14B-16B |
+| 12 GB | 22B |
+| 16 GB | 35B |
+| 24 GB+ | up to 70B |
 
+### 🖥️ Benchmarks: RTX 3060 12GB
+
+Tested locally on a Windows 11 desktop (RTX 3060 12GB, llama.cpp backend).
+
+| Model | Quantization | Gen Speed (tok/s) | Notes |
+|---|---|---:|---|
+| **Qwen-4B-35B-A3B** | Q4_K_M | **40** | MoE architecture. Incredible speed for a 35B parameter model. |
+| **Qwen-FlashNext** | IQ3_XS | **25** | Ultra-compressed. Extremely small VRAM footprint. |
+
+> 💡 *Why is a 35B model so fast? It uses a Mixture of Experts (MoE) architecture, which only activates a small fraction of parameters per token. Meanwhile, the FlashNext IQ3_XS is compressed down to 3-bit weights, trading a bit of quality for maximum speed and minimal RAM/VRAM usage.*
+>
+> 
 `Q4_K_M` is the usual sweet spot between quality and size for GGUF models. Larger quantizations (`Q5_K_M`, `Q6_K`, `Q8_0`) improve quality slightly and cost proportionally more memory.
 
 > [!WARNING]
